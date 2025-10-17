@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Test Socket with API Key</title>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  </head>
+  <body>
+    <h1>🔌 Test WebSocket API Key Guard</h1>
+    <input id="apiKey" type="text" placeholder="Enter your API Key" style="padding:6px;width:250px" />
+    <button id="connectBtn">Connect</button>
+    <div id="log" style="margin-top:20px;font-family:monospace;"></div>
+
+    <script>
+      const log = (msg) => {
+        const div = document.getElementById("log");
+        div.innerHTML += `<p>${msg}</p>`;
+      };
+
+      document.getElementById("connectBtn").onclick = () => {
+        const key = document.getElementById("apiKey").value.trim();
+        if (!key) return alert("Please enter your API Key first.");
+
+        const socket = io("http://localhost:3000", {
+          auth: { apiKey: key },
+        });
+
+        socket.on("connect", () => log("✅ Connected successfully!"));
+        socket.on("connect_error", (err) => log("❌ Connection error: " + err.message));
+        socket.on("error", (err) => log("⚠️ Server error: " + err));
+        socket.on("orderStatusUpdate", (order) => log("📦 Order status update: " + order.status));
+        socket.on("orderCreated", (order) => log("🆕 New order created: " + order._id));
+
+        socket.emit("ping", "Hello Server");
+        socket.on("pong", (msg) => log("🏓 Pong from server: " + msg));
+      };
+    </script>
+  </body>
+</html>
